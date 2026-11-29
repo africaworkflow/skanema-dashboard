@@ -6,14 +6,14 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { getOrders, updateOrder, getZones } from '@/lib/api'
 import { yangoDeliveryLink } from '@/lib/yango'
 import { YangoQrModal } from '@/components/ui/YangoQrModal'
+import { CourierModal } from '@/components/ui/CourierModal'
 import { CancelOrderModal } from '@/components/ui/CancelOrderModal'
 import { isDefaultPosition } from '@/hooks/useSetupProgress'
 import { OPEN_ORDER_EVENT } from '@/components/ui/NewOrderAlert'
 import { formatFCFA, formatDate, STATUS_LABELS } from '@/lib/utils'
 import {
   ShoppingBag, Search, Filter, ChevronDown,
-  Loader2, RefreshCw, Phone, MapPin, Clock, Package
-} from 'lucide-react'
+  Loader2, RefreshCw, Phone, MapPin, Clock, Package, Bike } from 'lucide-react'
 
 const STATUS_OPTIONS = [
   { value: '',                label: 'Tous les statuts' },
@@ -57,6 +57,8 @@ export default function CommandesPage() {
   const [shopPos,   setShopPos]   = useState(null)   // position du restaurant, départ de la course Yango
   const [copied,    setCopied]    = useState(null)
   const [yangoQr,   setYangoQr]   = useState(null)   // { link, order } : QR code à scanner, sur ordinateur
+  const [couriers,  setCouriers]  = useState([])     // livreurs du marchand (Zones de livraison)
+  const [courierFor, setCourierFor] = useState(null) // commande à confier au livreur du marchand
   const [cancelling, setCancelling] = useState(null) // commande en espèces à annuler (fenêtre de confirmation)
   const LIMIT = 15
 
@@ -72,7 +74,7 @@ export default function CommandesPage() {
 
   useEffect(() => { load() }, [load])
   useEffect(() => {
-    getZones().then((r) => setShopPos(isDefaultPosition(r.data.location) ? false : r.data.location)).catch(() => setShopPos(false))
+    getZones().then((r) => { setShopPos(isDefaultPosition(r.data.location) ? false : r.data.location); setCouriers(r.data.couriers || []) }).catch(() => setShopPos(false))
   }, [])
 
   // Sur ordinateur : QR code à scanner avec le téléphone qui a Yango.
@@ -343,6 +345,14 @@ export default function CommandesPage() {
                             ) : null
                           })()}
 
+                          {/* Livreur du marchand : la course part sur WhatsApp, vers le livreur choisi */}
+                          {order.location?.latitude && !['DELIVERED', 'CANCELLED', 'PENDING_PAYMENT'].includes(order.status) && (
+                            <button onClick={() => setCourierFor(order)}
+                              className="mt-2 w-full flex items-center justify-center gap-2 text-xs font-semibold py-2.5 rounded-lg border border-gray-200 bg-white text-gray-900 hover:bg-gray-50 transition-colors">
+                              <Bike size={14} /> Envoyer à mon livreur
+                            </button>
+                          )}
+
                           {/* Action bouton */}
                           {nextStatus && (
                             <button
@@ -399,6 +409,7 @@ export default function CommandesPage() {
         )}
       </div>
       {yangoQr && <YangoQrModal link={yangoQr.link} order={yangoQr.order} onClose={() => setYangoQr(null)} />}
+      {courierFor && <CourierModal order={courierFor} couriers={couriers} onClose={() => setCourierFor(null)} />}
       {cancelling && <CancelOrderModal order={cancelling} onClose={() => setCancelling(null)} onDone={() => { setCancelling(null); load() }} />}
     </DashboardLayout>
   )
