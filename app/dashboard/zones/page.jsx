@@ -5,6 +5,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { AddressSearch, countryFromPhone } from '@/components/ui/AddressSearch'
 import { NextStepBanner } from '@/components/ui/NextStepBanner'
 import { PlanGate } from '@/components/ui/PlanGate'
+import { CouriersCard } from '@/components/ui/CouriersCard'
 import { formatFCFA } from '@/lib/utils'
 import { useAuth } from '@/hooks/useAuth'
 import { isDefaultPosition } from '@/hooks/useSetupProgress'
@@ -48,12 +49,14 @@ export default function ZonesPage() {
   const [form,     setForm]     = useState({ name: '', radiusKm: '', fee: '', active: true })
   const [error,    setError]    = useState('')
   const [pageErr,  setPageErr]  = useState('')
+  const [couriers, setCouriers] = useState([])    // livreurs du marchand
 
   useEffect(() => {
     const load = async () => {
       try {
         const res = await getZones()
         setZones(res.data.zones || [])
+        setCouriers(res.data.couriers || [])
         if (res.data.location) setPosition(res.data.location)
         setPosSaved(!isDefaultPosition(res.data.location))
       } catch (_) {}
@@ -253,6 +256,9 @@ export default function ZonesPage() {
             ))}
           </div>
         )}
+
+        {/* Livreurs du marchand */}
+        <CouriersCard initial={couriers} />
       </div>
 
       {/* Modal zone */}
