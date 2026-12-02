@@ -4,15 +4,16 @@ import { Loader2, Lock, AlertTriangle } from 'lucide-react'
 import { requestPayoutCode, confirmPayoutCode, updateFeesPaidBy } from '@/lib/api'
 
 const OPS = { wave: { label: 'Wave', logo: '/payments/wave.png' }, om: { label: 'Orange Money', logo: '/payments/orange-money.png' } }
-const fmtPhone = (p) => String(p || '').replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4')
+// 9 chiffres (Sénégal) : 77 123 45 67 ; 10 chiffres (Côte d'Ivoire) : 07 12 34 56 78
+const fmtPhone = (p) => { const d = String(p || ''); return d.length === 10 ? d.replace(/(\d{2})(?=\d)/g, '$1 ') : d.replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4') }
 const fcfa = (n) => `${Number(n).toLocaleString('fr-FR')} FCFA`
 
-function OperatorChoice({ value, onChange }) {
+function OperatorChoice({ value, onChange, operators }) {
   return (
     <fieldset>
       <legend className="text-xs font-semibold text-gray-900 mb-2">Recevoir l'argent sur</legend>
       <div className="grid grid-cols-2 gap-2.5">
-        {Object.entries(OPS).map(([k, o]) => (
+        {Object.entries(OPS).filter(([k]) => operators.includes(k)).map(([k, o]) => (
           <label key={k} className={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl cursor-pointer text-sm ${value === k ? 'border-2 border-gray-900 font-semibold' : 'border border-gray-200 font-medium'}`}>
             <input type="radio" name="payout-operator" checked={value === k} onChange={() => onChange(k)} className="accent-gray-900" />
             <img src={o.logo} alt="" className="w-7 h-7 rounded-lg object-contain" /> {o.label}
@@ -24,9 +25,12 @@ function OperatorChoice({ value, onChange }) {
 }
 
 // Numéro de réception (confirmé par un code WhatsApp) et, quand Skanema encaisse, qui paie les frais
-export function PayoutSettings({ payout, payments, onPayout, onFees }) {
+// options : opérateurs de réception et exemple de numéro du pays du compte (Sénégal par défaut)
+export function PayoutSettings({ payout, payments, options, onPayout, onFees }) {
+  const operators = options?.operators?.length ? options.operators : ['wave', 'om']
+  const example   = options?.example || '77 123 45 67'
   const [editing, setEditing]   = useState(!payout)
-  const [operator, setOperator] = useState(payout?.operator || 'wave')
+  const [operator, setOperator] = useState(payout?.operator && operators.includes(payout.operator) ? payout.operator : operators[0])
   const [phone, setPhone]       = useState('')
   const [sent, setSent]         = useState(null)   // { sentTo }
   const [code, setCode]         = useState('')
@@ -70,16 +74,16 @@ export function PayoutSettings({ payout, payments, onPayout, onFees }) {
             </div>
             <div className="flex items-center gap-3">
               <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-green-50 text-green-700">Vérifié</span>
-              <button onClick={() => { setEditing(true); setOperator(payout.operator) }} className="text-xs font-medium text-gray-700 underline py-2">Changer</button>
+              <button onClick={() => { setEditing(true); setOperator(operators.includes(payout.operator) ? payout.operator : operators[0]) }} className="text-xs font-medium text-gray-700 underline py-2">Changer</button>
             </div>
           </div>
         )}
 
         {editing && !sent && (
           <div className="space-y-3">
-            <OperatorChoice value={operator} onChange={setOperator} />
+            <OperatorChoice value={operator} onChange={setOperator} operators={operators} />
             <label className="block text-xs font-medium text-gray-700">{payout ? 'Nouveau numéro' : 'Numéro'}
-              <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="77 123 45 67"
+              <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={example}
                 className="input mt-1.5 block w-full max-w-xs text-base sm:text-sm" />
             </label>
             <p className="text-2xs text-gray-500">Le numéro doit avoir un compte chez l'opérateur choisi.</p>

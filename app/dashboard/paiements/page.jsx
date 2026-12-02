@@ -47,6 +47,7 @@ export default function PaiementsPage() {
   const [waveBusy,  setWaveBusy]  = useState(false)
   const [payout,    setPayout]    = useState(null)   // numéro de réception vérifié
   const [payments,  setPayments]  = useState(null)   // { mode, feesPaidBy, example }
+  const [payoutOptions, setPayoutOptions] = useState(null) // { country, operators, example }
   const [tab,       setTab]       = useState('history') // Historique | Réglages
   const [onlinePay, setOnlinePay] = useState(false)     // les clients peuvent payer en ligne aujourd'hui
 
@@ -58,6 +59,7 @@ export default function PaiementsPage() {
       setWave({ apiKey: d.waveApiKey || '', webhookSecret: d.waveWebhookSecret || '' })
       setPayout(d.payout || null)
       setPayments(d.payments || null)
+      setPayoutOptions(d.payoutOptions || null)
       setOnlinePay(Boolean(d.onlinePaymentActive))
     }).catch(() => {}).finally(() => setLoading(false))
   }, [])
@@ -144,7 +146,7 @@ export default function PaiementsPage() {
         {tabs}
         {notice && <div className="flex items-center gap-2 bg-green-50 border border-green-100 rounded-xl px-4 py-3 text-xs text-green-700"><CheckCircle2 size={14} /> {notice}</div>}
 
-        <PayoutSettings payout={payout} payments={payments} onPayout={setPayout} onFees={(v) => setPayments((p) => ({ ...p, feesPaidBy: v }))} />
+        <PayoutSettings payout={payout} payments={payments} options={payoutOptions} onPayout={setPayout} onFees={(v) => setPayments((p) => ({ ...p, feesPaidBy: v }))} />
 
         {/* ── Paiement mobile par PayDunya ── */}
         <section className="bg-white border border-gray-100 rounded-xl overflow-hidden">

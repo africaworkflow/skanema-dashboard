@@ -5,7 +5,8 @@ import { getPayouts, exportPayouts } from '@/lib/api'
 
 const OPS = { wave: 'Wave', om: 'Orange Money' }
 const fcfa = (n) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`
-const fmtPhone = (p) => String(p || '').replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4')
+// 9 chiffres (Sénégal) : 77 123 45 67 ; 10 chiffres (Côte d'Ivoire) : 07 12 34 56 78
+const fmtPhone = (p) => { const d = String(p || ''); return d.length === 10 ? d.replace(/(\d{2})(?=\d)/g, '$1 ') : d.replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4') }
 const hour = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Dakar' })
 const dayHour = (d, period) => (period === 'today' ? hour(d)
   : `${new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(period === 'custom' ? { year: '2-digit' } : {}), timeZone: 'Africa/Dakar' })} ${hour(d)}`)
