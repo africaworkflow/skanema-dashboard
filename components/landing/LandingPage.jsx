@@ -14,12 +14,13 @@ const LEGAL_LINKS = [
 
 function Logo({ width, height, color, dot }) {
   return (
-    <svg width={width} height={height} viewBox="0 0 52 82" aria-hidden="true">
-      <g fill={color} stroke={color} strokeWidth="5" strokeLinejoin="round">
-        <polygon points="4,18 22,7 22,52 4,63" />
-        <polygon points="31,36 49,25 49,69 31,80" />
+    // Icône officielle : à gauche le sticker de comptoir (plus grand), à droite le smartphone
+    <svg width={width} height={height} viewBox="0 0 459.5 605" aria-hidden="true">
+      <g fill={color} stroke={color} strokeWidth="72" strokeLinejoin="round">
+        <polygon points="36,125.3 197.5,36 197.5,376.8 36,466.1" />
+        <polygon points="307,244.3 423.5,179.9 423.5,504.6 307,569" />
       </g>
-      <circle cx="39" cy="67" r="4" fill={dot} />
+      <circle cx="364.5" cy="473.6" r="33" fill={dot} />
     </svg>
   )
 }
